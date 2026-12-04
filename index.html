@@ -72,6 +72,8 @@ const CONFIG = {
     { numero: '105', trancada: true, mensagem: 'Essa porta só abre mais tarde… ⏰' },
   ],
   giroAutomatico: false,
+  // placa no meio do caminho até a porta 105 (\n quebra a linha)
+  placa: 'Siga para receber\nseu presente',
   corCamisa: '#e8505b',
   corCalca: '#2c3e66',
   corCabelo: '#3b2417',
@@ -81,8 +83,9 @@ const CONFIG = {
 /* ============================================================ */
 const $ = id => document.getElementById(id);
 const cv = $('jogo'), ctx = cv.getContext('2d');
-const W = 2040, H = 460, WALL = 230;
-const XS = [400, 740, 1080, 1420, 1760];
+const W = 3100, H = 460, WALL = 230;
+const XS = [400, 740, 1080, 1420, 2820];   // a 105 fica bem depois, fora da vista: tem que andar até ela
+const PLACA_X = 2120, RELOGIO_X = XS[4] - 190;
 const portas = CONFIG.portas.map((p, i) => ({ ...p, x: XS[i], open: 0, shake: 0 }));
 const player = { x: 150, y: 360, dir: 1, cima: false, fase: 0, movendo: false, alpha: 1, escala: 1 };
 let estado = 'inicio';      // inicio | jogando | entrando | viewer
@@ -232,9 +235,12 @@ function desenhaCenario() {
   }
   ctx.fillStyle = '#c9a25a'; ctx.fillRect(0, WALL + 10, W, 2); ctx.fillRect(0, H - 12, W, 2);
   // arandelas
-  for (let i = 0; i < XS.length - 1; i++) if (i !== 3) arandela((XS[i] + XS[i + 1]) / 2);
-  arandela(260); arandela(W - 150);
-  relogio((XS[3] + XS[4]) / 2, WALL - 140);
+  for (let i = 0; i < 3; i++) arandela((XS[i] + XS[i + 1]) / 2);
+  arandela(260);
+  for (let x = 1590; x < W - 60; x += 300)
+    if (Math.abs(x - XS[4]) > 110 && Math.abs(x - RELOGIO_X) > 120 && Math.abs(x - PLACA_X) > 130) arandela(x);
+  relogio(RELOGIO_X, WALL - 140);
+  placa(PLACA_X);
   // elevador
   ctx.fillStyle = '#2a2a30'; ctx.fillRect(70, WALL - 180, 140, 180);
   ctx.fillStyle = '#9aa0a8'; ctx.fillRect(80, WALL - 170, 59, 170); ctx.fillRect(141, WALL - 170, 59, 170);
@@ -245,6 +251,26 @@ function desenhaCenario() {
   ctx.fillStyle = '#6b4a2b'; ctx.fillRect(px - 20, WALL - 40, 40, 40);
   ctx.fillStyle = '#2f7a4a';
   for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(px + Math.cos(i) * 18, WALL - 70 - Math.sin(i * 2) * 14, 14, 26, i - 3, 0, 7); ctx.fill(); }
+}
+function placa(x) {
+  const top = WALL - 92, w = 230, hgt = 96, chao = WALL + 46;
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, chao, 70, 8, 0, 0, 7); ctx.fill();
+  // pedestal dourado
+  ctx.fillStyle = '#b8892a'; ctx.fillRect(x - 4, top + hgt, 8, chao - top - hgt - 4);
+  ctx.fillStyle = '#c9a25a'; ctx.beginPath(); ctx.ellipse(x, chao - 3, 34, 7, 0, 0, 7); ctx.fill();
+  // quadro
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(x - w / 2 + 4, top + 5, w, hgt, 8); ctx.fill();
+  ctx.fillStyle = '#c9a25a'; rr(x - w / 2, top, w, hgt, 8); ctx.fill();
+  ctx.fillStyle = '#3a2216'; rr(x - w / 2 + 6, top + 6, w - 12, hgt - 12, 5); ctx.fill();
+  ctx.fillStyle = '#f6ecd6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const linhas = CONFIG.placa.split('\n');
+  ctx.font = 'bold 19px Georgia, serif';
+  linhas.forEach((l, i) => ctx.fillText(l, x, top + hgt / 2 + (i - (linhas.length - 1) / 2) * 25 - 6));
+  // seta que balança
+  const s = Math.sin(t * 4) * 5;
+  ctx.fillStyle = '#f2c14e'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('➜', x + s, top + hgt - 18);
+  ctx.textBaseline = 'alphabetic';
 }
 function relogio(x, y) {
   const agora = new Date();
