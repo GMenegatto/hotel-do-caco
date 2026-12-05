@@ -222,7 +222,7 @@ function portaPerto() {
   for (const d of portas) { const dd = Math.abs(player.x - d.x); if (dd < md && player.y < WALL + 75) { md = dd; melhor = d; } }
   return melhor;
 }
-const quadroPerto = () => MODO !== 'noite' && estado === 'jogando' && Math.abs(player.x - EGG.x) < 60 && player.y < WALL + 75;
+const quadroPerto = () => MODO !== 'noite' && tentouTrancada && estado === 'jogando' && Math.abs(player.x - EGG.x) < 60 && player.y < WALL + 75;
 /* ---------- easter egg: música do quadro (1:25–1:40, com fade) ---------- */
 let musicaBuf = null, musica = null, pinturaTimer;
 function carregaMusica() {
